@@ -40,6 +40,8 @@ export default function StockMovements() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterProduct, setFilterProduct] = useState<string>('all');
+  const [filterClient, setFilterClient] = useState<string>('all');
   const [editingMovement, setEditingMovement] = useState<StockMovement | null>(null);
   const [selectedMovementId, setSelectedMovementId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -191,8 +193,10 @@ export default function StockMovements() {
   };
 
   const filteredMovements = movements.filter((m) => {
-    if (filterType === 'all') return true;
-    return m.movement_type === filterType;
+    if (filterType !== 'all' && m.movement_type !== filterType) return false;
+    if (filterProduct !== 'all' && m.product_id !== filterProduct) return false;
+    if (filterClient !== 'all' && m.client_id !== filterClient) return false;
+    return true;
   });
 
   if (loading) {
@@ -215,40 +219,74 @@ export default function StockMovements() {
         </button>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        <button
-          onClick={() => setFilterType('all')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition whitespace-nowrap ${
-            filterType === 'all'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-50'
-          }`}
-        >
-          <Filter className="w-4 h-4" />
-          Tümü
-        </button>
-        <button
-          onClick={() => setFilterType('giriş')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition whitespace-nowrap ${
-            filterType === 'giriş'
-              ? 'bg-green-500 text-white'
-              : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-50'
-          }`}
-        >
-          <TrendingUp className="w-4 h-4" />
-          Giriş
-        </button>
-        <button
-          onClick={() => setFilterType('çıkış')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition whitespace-nowrap ${
-            filterType === 'çıkış'
-              ? 'bg-red-500 text-white'
-              : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-50'
-          }`}
-        >
-          <TrendingDown className="w-4 h-4" />
-          Çıkış
-        </button>
+      <div className="space-y-3">
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          <button
+            onClick={() => setFilterType('all')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition whitespace-nowrap ${
+              filterType === 'all'
+                ? 'bg-slate-900 text-white'
+                : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            <Filter className="w-4 h-4" />
+            Tümü
+          </button>
+          <button
+            onClick={() => setFilterType('giriş')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition whitespace-nowrap ${
+              filterType === 'giriş'
+                ? 'bg-green-500 text-white'
+                : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            <TrendingUp className="w-4 h-4" />
+            Giriş
+          </button>
+          <button
+            onClick={() => setFilterType('çıkış')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition whitespace-nowrap ${
+              filterType === 'çıkış'
+                ? 'bg-red-500 text-white'
+                : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            <TrendingDown className="w-4 h-4" />
+            Çıkış
+          </button>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex-1">
+            <select
+              value={filterProduct}
+              onChange={(e) => setFilterProduct(e.target.value)}
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent bg-white"
+            >
+              <option value="all">Tüm Ürünler</option>
+              {products.map((product) => (
+                <option key={product.id} value={product.id}>
+                  {product.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex-1">
+            <select
+              value={filterClient}
+              onChange={(e) => setFilterClient(e.target.value)}
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent bg-white"
+            >
+              <option value="all">Tüm Müşteriler</option>
+              {clients.map((client) => (
+                <option key={client.id} value={client.id}>
+                  {client.company || `${client.first_name || ''} ${client.last_name || ''}`.trim()}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       {filteredMovements.length === 0 ? (

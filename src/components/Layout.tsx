@@ -25,7 +25,12 @@ export default function Layout({ children, currentPage, onNavigate }: LayoutProp
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-8">
-              <h1 className="text-xl font-bold text-slate-900">Kağıt Stok Takip</h1>
+              <h1
+                onClick={() => onNavigate('dashboard')}
+                className="text-xl font-bold text-slate-900 cursor-pointer hover:text-slate-700 transition"
+              >
+                Kağıt Stok Takip
+              </h1>
               <div className="hidden md:flex gap-1">
                 {navItems.map(({ id, label, icon: Icon }) => (
                   <button
